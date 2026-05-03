@@ -1,18 +1,11 @@
 # Omniverse JT Shelf Builder
 
-Builds a USD shelf scene from a JT mesh export.
+Builds a USD shelf scene from an exported JT mesh JSON file.
 
-The script does not read `.jt` files directly. It expects an exported `*_omniverse_meshes.txt` JSON file with format `omniverse_mesh_export_v1`, places the meshes into shelf slots, references a shelf environment USDA file, and writes a `.usda` stage.
-
-## Files
-
-- `main.py`: command-line entry point
-- `build_first_jt_mesh_on_shelf.py`: USD scene builder
-- `_assets/jt_meshes_on_shelf.usda`: default generated output
+The project does not read `.jt` files directly. It reads an `*_omniverse_meshes.txt` export with format `omniverse_mesh_export_v1`, references a shelf environment `.usda` file, places meshes into shelf slots, and writes a new `.usda` stage.
 
 ## Requirements
 
-- Windows / PowerShell
 - Python 3.11+
 - `numpy`
 - `usd-core`
@@ -25,27 +18,27 @@ venv\Scripts\Activate.ps1
 python -m pip install numpy usd-core
 ```
 
-Set the shelf environment path in `build_first_jt_mesh_on_shelf.py` before running:
-
-```python
-ENV_STAGE_PATH = Path(r"C:\Users\Ahmed\Downloads\worker_shelf_table1.usda")
-```
-
 ## Usage
 
-Use one explicit mesh export:
+Pass the shelf environment stage and one mesh export:
 
 ```powershell
-python main.py --mesh-export "C:\path\to\CoffeeMaker_omniverse_meshes.txt" --output-stage "_assets\coffee_on_shelf.usda"
+python main.py --env-stage "path\to\shelf.usda" --mesh-export "path\to\model_omniverse_meshes.txt" --output-stage "_assets\model_on_shelf.usda"
 ```
 
-Or use the newest `*_omniverse_meshes.txt` from a folder:
+Or pass a directory and the newest `*_omniverse_meshes.txt` file will be used:
 
 ```powershell
-python main.py --export-dir "C:\path\to\exports" --output-stage "_assets\latest_meshes_on_shelf.usda"
+python main.py --env-stage "path\to\shelf.usda" --export-dir "path\to\exports" --output-stage "_assets\latest_meshes_on_shelf.usda"
 ```
 
-Open the result:
+If `--output-stage` is omitted, the default output is:
+
+```text
+_assets/jt_meshes_on_shelf.usda
+```
+
+Open the result with:
 
 ```powershell
 usdview "_assets\jt_meshes_on_shelf.usda"
@@ -56,7 +49,7 @@ usdview "_assets\jt_meshes_on_shelf.usda"
 ```json
 {
   "format": "omniverse_mesh_export_v1",
-  "source_jt": "C:\\path\\to\\source.jt",
+  "source_jt": "path/to/source.jt",
   "meshes": [
     {
       "name": "shape_0",

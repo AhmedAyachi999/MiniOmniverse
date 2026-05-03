@@ -6,11 +6,7 @@ import numpy as np
 from pxr import Gf, Usd, UsdGeom
 
 
-JT_EXPORT_DIR = Path(r"C:\Users\Ahmed\OneDrive\Bureau\JTFileBranchFORK\tests\data")
-ENV_STAGE_PATH = Path(r"C:\Users\Ahmed\Downloads\worker_shelf_table1.usda")
-OUTPUT_STAGE_PATH = Path(
-    r"C:\Users\Ahmed\PycharmProjects\OmniverseProject\_assets\jt_meshes_on_shelf.usda"
-)
+OUTPUT_STAGE_PATH = Path("_assets/jt_meshes_on_shelf.usda")
 SOURCE_SHELF_PATH = "/World/Shelf"
 REFERENCED_SHELF_PATH = "/World/Shelf"
 JT_OBJECT_GROUP_PATH = f"{REFERENCED_SHELF_PATH}/JTImportedObject"
@@ -210,12 +206,15 @@ def _author_mesh(
 
 
 def build_stage(
+    env_stage_path: Path,
     mesh_export_path: Path | None = None,
     output_stage_path: Path | None = None,
     export_dir: Path | None = None,
 ):
-    export_dir = export_dir or JT_EXPORT_DIR
-    mesh_export_path = mesh_export_path or _latest_mesh_export_path(export_dir)
+    if mesh_export_path is None:
+        if export_dir is None:
+            raise RuntimeError("Pass --mesh-export or --export-dir.")
+        mesh_export_path = _latest_mesh_export_path(export_dir)
     output_stage_path = output_stage_path or OUTPUT_STAGE_PATH
 
     decoded_meshes = _load_exported_meshes(mesh_export_path)
@@ -225,10 +224,11 @@ def build_stage(
             f"configured slots: {len(SHELF_SLOT_CENTERS)}"
         )
 
-    env_stage = Usd.Stage.Open(str(ENV_STAGE_PATH))
+    env_stage = Usd.Stage.Open(str(env_stage_path))
     if env_stage is None:
-        raise RuntimeError(f"Could not open shelf stage: {ENV_STAGE_PATH}")
+        raise RuntimeError(f"Could not open shelf stage: {env_stage_path}")
 
+    output_stage_path.parent.mkdir(parents=True, exist_ok=True)
     if output_stage_path.exists():
         output_stage_path.unlink()
     stage = Usd.Stage.CreateNew(str(output_stage_path))
@@ -239,7 +239,7 @@ def build_stage(
     stage.SetDefaultPrim(world.GetPrim())
 
     shelf = stage.DefinePrim(REFERENCED_SHELF_PATH, "Xform")
-    shelf.GetReferences().AddReference(str(ENV_STAGE_PATH), SOURCE_SHELF_PATH)
+    shelf.GetReferences().AddReference(str(env_stage_path), SOURCE_SHELF_PATH)
     UsdGeom.XformCommonAPI(shelf).SetRotate(
         Gf.Vec3f(0.0, SHELF_FRONT_ROTATE_Y, 0.0),
         UsdGeom.XformCommonAPI.RotationOrderXYZ,
@@ -258,4 +258,4 @@ def build_stage(
 
 
 if __name__ == "__main__":
-    build_stage()
+    raise SystemExit("Run this through main.py and pass --env-stage.")
